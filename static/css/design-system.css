@@ -1,0 +1,265 @@
+/* LogicCraft Design System — Light & Dark Mode (Zero blue, zero gradients) */
+:root {
+  --bg: #FFFFFF;
+  --surface: #F3F8F6;
+  --text: #10231F;
+  --text-muted: #455A55;
+  --border: #D5E2DD;
+  --border-strong: #10231F;
+
+  --coral: #FF5436;
+  --sun: #FFC400;
+  --teal: #00B8A9;
+  --magenta: #D6249F;
+  --magenta-text: #D6249F;
+  --ink: #10231F;
+}
+
+html.dark {
+  --bg: #0E1A17;
+  --surface: #172824;
+  --text: #F2FFFA;
+  --text-muted: #A9C2BA;
+  --border: #2E4740;
+  --border-strong: #2E4740;
+  --magenta-text: #FF5BC0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: 'Figtree', system-ui, -apple-system, sans-serif;
+  font-size: 18px;
+  line-height: 1.6;
+  overflow-x: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: 'Unbounded', 'Figtree', system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.code-area, pre, code {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Typography Scale */
+.lc-h1 {
+  font-size: 36px;
+  line-height: 1.12;
+  font-weight: 800;
+}
+.lc-h2 {
+  font-size: 28px;
+  line-height: 1.18;
+  font-weight: 800;
+}
+@media (min-width: 768px) {
+  .lc-h1 { font-size: 56px; }
+  .lc-h2 { font-size: 40px; }
+}
+
+/* Container & Section Rhythm */
+.lc-container {
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 16px;
+  padding-right: 16px;
+  width: 100%;
+}
+@media (min-width: 768px) {
+  .lc-container {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+}
+
+.lc-section {
+  padding-top: 56px;
+  padding-bottom: 56px;
+}
+@media (min-width: 768px) {
+  .lc-section {
+    padding-top: 96px;
+    padding-bottom: 96px;
+  }
+}
+
+/* Cards & Surfaces (2px borders, 16px corners) */
+.lc-card {
+  background-color: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+}
+.lc-surface {
+  background-color: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+}
+
+.lc-text-muted {
+  color: var(--text-muted);
+}
+.lc-text-magenta {
+  color: var(--magenta-text);
+}
+
+/* Buttons (Text on coral, sun, or teal is always #10231F) */
+.btn-coral {
+  background-color: var(--coral);
+  color: #10231F;
+  border: 2px solid #10231F;
+  border-radius: 16px;
+  font-weight: 700;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+.btn-coral:hover:not(:disabled) { transform: translateY(-1px); }
+.btn-coral:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.btn-sun {
+  background-color: var(--sun);
+  color: #10231F;
+  border: 2px solid #10231F;
+  border-radius: 16px;
+  font-weight: 700;
+}
+
+.btn-teal {
+  background-color: var(--teal);
+  color: #10231F;
+  border: 2px solid #10231F;
+  border-radius: 16px;
+  font-weight: 700;
+}
+
+.btn-outline-ink {
+  background-color: var(--bg);
+  color: var(--text);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  font-weight: 700;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.btn-outline-ink:hover:not(:disabled) {
+  background-color: var(--surface);
+  border-color: var(--text);
+}
+.btn-outline-ink:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Dark Mode Global Overrides for Workspace & Auth Pages */
+html.dark .bg-white { background-color: var(--bg) !important; }
+html.dark .bg-\[\#F6F7F5\],
+html.dark .bg-\[\#F3F8F6\] { background-color: var(--surface) !important; }
+html.dark .text-\[\#10231F\] { color: var(--text) !important; }
+html.dark .text-\[\#455A55\] { color: var(--text-muted) !important; }
+html.dark .border-\[\#10231F\],
+html.dark .border-\[\#D6DDD9\],
+html.dark .border-\[\#D5E2DD\] { border-color: var(--border) !important; }
+html.dark .btn-coral,
+html.dark .btn-sun,
+html.dark .btn-teal { color: #10231F !important; border-color: #10231F !important; }
+html.dark input,
+html.dark select,
+html.dark textarea {
+  background-color: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+/* Readable Spacing Accessibility Mode */
+body.readable-mode {
+  letter-spacing: 0.03em;
+  word-spacing: 0.08em;
+  line-height: 1.8;
+}
+
+/* Focus Mode */
+body.focus-mode .focus-hide {
+  display: none !important;
+}
+
+/* Marble & Memory Box */
+.marble-ball {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background-color: var(--magenta);
+  color: #FFFFFF;
+  border: 2px solid #10231F;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  transition: transform 0.45s ease, background-color 0.45s ease;
+}
+
+.memory-box {
+  position: relative;
+  border-radius: 16px;
+  border: 2px solid var(--border);
+  background: var(--bg);
+  padding: 1.1rem 0.9rem 0.8rem;
+  transition: border-color 0.45s ease, transform 0.45s ease, box-shadow 0.45s ease;
+}
+
+.memory-box-label {
+  position: absolute;
+  top: -0.65rem;
+  left: 0.75rem;
+  padding: 0 0.5rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-radius: 0.4rem;
+  background: var(--sun);
+  color: #10231F;
+  border: 2px solid #10231F;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.memory-box-active {
+  border-color: var(--magenta) !important;
+  box-shadow: 0 0 0 3px rgba(214, 36, 159, 0.22);
+}
+
+.trace-line-active {
+  background: rgba(214, 36, 159, 0.22);
+  border-left: 4px solid var(--magenta);
+}
+
+/* Try-It 450ms Value Slide Transition */
+@keyframes valueDrop {
+  0% { opacity: 0; transform: translateY(-10px) scale(0.92); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.tryit-animate {
+  animation: valueDrop 0.45s ease-out;
+}
+
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.view-enter {
+  animation: fadeSlide 0.22s ease-out;
+}
+
+/* Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+.custom-scroll::-webkit-scrollbar-track { background: transparent; }
+.custom-scroll::-webkit-scrollbar-thumb { background: #8FA39C; border-radius: 999px; }
