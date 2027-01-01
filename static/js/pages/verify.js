@@ -1,4 +1,4 @@
-// Public /verify and /verify/<id> Page (Marble Run Theme)
+// Frosted Glass Public /verify and /verify/<id> Page
 (function (global) {
   const { escapeHtml } = global.LogicCraftTracer;
   const { renderPublicTopBar, renderFooter } = global.LogicCraftUI;
@@ -20,6 +20,7 @@
       if (res.valid) {
         verifyResult = {
           valid: true,
+          cert: res,
           msg: `Verified! Issued to ${res.holder_name} (${res.department || 'Any Department'}) for ${res.track_name} on ${res.issued_date}.`
         };
       } else {
@@ -28,39 +29,87 @@
     } catch (err) {
       verifyResult = { valid: false, msg: err.message };
     }
-    rerender();
+    const mount = document.getElementById('verifyResultMount');
+    if (mount) {
+      mount.innerHTML = renderVerifyResultInner();
+      if (global.lucide && typeof global.lucide.createIcons === 'function') {
+        global.lucide.createIcons({ nodes: [mount] });
+      }
+    } else if (typeof rerender === 'function') {
+      rerender();
+    }
   }
 
-  function renderVerify(prefs, prefillId) {
+  function renderVerifyResultInner() {
+    if (!verifyResult) return '';
+    if (verifyResult.valid && verifyResult.cert) {
+      return `
+        <div class="rounded-3xl bg-[#16B896]/14 border border-[#16B896]/35 p-5 space-y-4 tryit-animate">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#16B896]/22 lc-text-teal text-xs font-bold">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i> Valid Credential
+            </span>
+            <span class="font-mono text-xs font-bold">${escapeHtml(verifyResult.cert.cert_code)}</span>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+            <div class="lc-glass-subtle !rounded-2xl p-3.5">
+              <div class="text-[10px] font-bold uppercase lc-text-soft">Holder</div>
+              <div class="font-display font-bold mt-0.5">${escapeHtml(verifyResult.cert.holder_name)}</div>
+            </div>
+            <div class="lc-glass-subtle !rounded-2xl p-3.5">
+              <div class="text-[10px] font-bold uppercase lc-text-soft">Department</div>
+              <div class="font-semibold mt-0.5">${escapeHtml(verifyResult.cert.department || 'Any Department')}</div>
+            </div>
+            <div class="lc-glass-subtle !rounded-2xl p-3.5">
+              <div class="text-[10px] font-bold uppercase lc-text-soft">Track Completed</div>
+              <div class="font-semibold mt-0.5">${escapeHtml(verifyResult.cert.track_name)}</div>
+            </div>
+            <div class="lc-glass-subtle !rounded-2xl p-3.5">
+              <div class="text-[10px] font-bold uppercase lc-text-soft">Issued On</div>
+              <div class="font-mono font-semibold mt-0.5">${escapeHtml(verifyResult.cert.issued_date)}</div>
+            </div>
+          </div>
+        </div>`;
+    }
+    return `
+      <div class="p-4 rounded-2xl bg-[#FF6B57]/18 border border-[#FF6B57]/35 text-xs sm:text-sm font-semibold flex items-center gap-2.5 tryit-animate">
+        <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 text-[#E14A35]"></i>
+        <span>${escapeHtml(verifyResult.msg)}</span>
+      </div>`;
+  }
+
+  function renderVerify(prefs, prefillId, currentUser) {
     const effectiveId = prefillId || verifyInput;
+    const sampleId = `LC-${new Date().getFullYear()}-PY-SAMPLE`;
     if (prefillId && prefillId.toUpperCase() !== lastCheckedId) {
       verifyInput = prefillId;
     }
     return `
-      ${renderPublicTopBar(prefs)}
-      <main class="flex-1 max-w-2xl mx-auto w-full px-4 sm:px-6 py-16 view-enter">
-        <div class="bg-white border-2 border-[#10231F] rounded-3xl p-6 sm:p-8 shadow-[0_6px_0_#10231F] space-y-5">
-          <div class="flex items-center gap-3">
-            <span class="marble-ball w-11 h-11 text-base">✓</span>
+      ${renderPublicTopBar(prefs, currentUser)}
+      <main class="flex-1 py-12 sm:py-16 px-4 sm:px-6 view-enter">
+        <div class="max-w-2xl mx-auto lc-glass-strong p-6 sm:p-8 space-y-6">
+          <div class="flex items-center gap-3.5">
+            <span class="lc-orb w-12 h-12 text-lg"><i data-lucide="shield-check" class="w-5 h-5"></i></span>
             <div>
-              <h1 class="font-display text-2xl font-extrabold">Verify a Certificate</h1>
-              <p class="text-xs sm:text-sm text-[#455A55]">Enter any <span class="font-mono font-bold">LC-YYYY-PY-XXXXXX</span> ID.</p>
+              <span class="text-[11px] font-bold uppercase tracking-wider lc-text-magenta">Official Registry</span>
+              <h1 class="font-display text-2xl sm:text-3xl font-bold">Verify a Certificate</h1>
+              <p class="text-xs sm:text-sm lc-text-muted">Enter any <span class="font-mono font-semibold">LC-YYYY-PY-XXXXXX</span> certificate ID.</p>
             </div>
           </div>
 
           <form id="verifyPageForm" class="flex flex-col sm:flex-row gap-3">
-            <input id="verifyPageInput" type="text" value="${escapeHtml(effectiveId)}" placeholder="LC-2027-PY-SAMPLE" class="flex-1 px-4 py-2.5 rounded-xl border-2 border-[#10231F] bg-white text-sm font-mono focus:outline-none" />
-            <button type="submit" class="btn-coral px-6 py-2.5 rounded-xl text-sm shrink-0">Verify ID</button>
+            <input id="verifyPageInput" type="text" value="${escapeHtml(effectiveId)}" placeholder="${sampleId}" class="lc-input !rounded-full flex-1 px-5 py-3 text-sm font-mono uppercase" />
+            <button type="submit" class="btn-primary px-6 py-3 text-sm shrink-0">
+              <i data-lucide="search" class="w-4 h-4"></i>
+              <span>Verify ID</span>
+            </button>
           </form>
 
-          ${verifyResult ? `
-            <div class="p-4 rounded-xl border-2 border-[#10231F] text-xs sm:text-sm font-bold ${verifyResult.valid ? 'bg-[#00B8A9]/25 text-[#10231F]' : 'bg-[#FF5436]/20 text-[#10231F]'}">
-              ${escapeHtml(verifyResult.msg)}
-            </div>` : ''}
+          <div id="verifyResultMount">${renderVerifyResultInner()}</div>
 
-          <div class="pt-3 border-t-2 border-[#D6DDD9] flex items-center justify-between text-xs font-bold">
-            <a href="/" data-route="/" class="underline decoration-2 decoration-[#D6249F]">← Back to Home</a>
-            <span class="text-[#455A55]">Sample: <span class="font-mono">LC-2027-PY-SAMPLE</span></span>
+          <div class="pt-4 border-t border-black/10 dark:border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs font-semibold">
+            <a href="/" data-route="/" class="lc-text-magenta hover:underline">← Back to Home</a>
+            <button id="fillSampleCertBtn" type="button" class="btn-glass px-3.5 py-1.5 text-xs font-mono">Try ${sampleId}</button>
           </div>
         </div>
       </main>
@@ -78,6 +127,16 @@
         e.preventDefault();
         verifyInput = (document.getElementById('verifyPageInput').value || '').trim();
         runVerifyLookup(verifyInput, rerender);
+      };
+    }
+    const sampleBtn = document.getElementById('fillSampleCertBtn');
+    if (sampleBtn) {
+      sampleBtn.onclick = () => {
+        const sampleId = `LC-${new Date().getFullYear()}-PY-SAMPLE`;
+        verifyInput = sampleId;
+        const inp = document.getElementById('verifyPageInput');
+        if (inp) inp.value = sampleId;
+        runVerifyLookup(sampleId, rerender);
       };
     }
   }
